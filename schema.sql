@@ -23,3 +23,18 @@ CREATE TABLE IF NOT EXISTS usernames(
   claimed_at TEXT NOT NULL DEFAULT (datetime('now')),
   changed_at TEXT
 );
+
+
+-- v6: recovery codes (hash only; the code itself is shown once and never stored)
+CREATE TABLE IF NOT EXISTS recovery(
+  device     TEXT NOT NULL PRIMARY KEY,
+  code_hash  TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+-- v6: attempt counter for recovery-code guesses (hashed key, hourly bucket, cleaned automatically)
+CREATE TABLE IF NOT EXISTS recovery_tries(
+  k    TEXT NOT NULL,
+  hour TEXT NOT NULL,
+  n    INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY(k,hour)
+);
