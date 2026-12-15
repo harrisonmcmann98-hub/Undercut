@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UNDERCUT · The Daily Grand Prix Quiz</title>
+<meta name="description" content="Seven grand prix questions a day, 25 seconds each. The rarer your answer, the more cars you pass. Free, no sign-up.">
+<meta property="og:title" content="UNDERCUT · The Daily Grand Prix Quiz">
+<meta property="og:description" content="The rarer your answer, the more cars you pass. Free, no sign-up.">
+<meta name="theme-color" content="#0b0d12">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f4f6;--card:#fff;--tx:#12141a;--mu:#666b78;--ac:#e10600;--bd:#d9dbe1;--ok:#14a05a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root:not([data-theme="light"]){}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d12;--card:#151821;--tx:#f1f2f6;--mu:#8a90a0;--bd:#262a36;--ok:#2fd27f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0d12;--card:#151821;--tx:#f1f2f6;--mu:#8a90a0;--bd:#262a36;--ok:#2fd27f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100%}
+body{background:color-mix(in srgb,var(--ac) 6%,var(--bg))}
+#app{max-width:480px;margin:0 auto;padding:20px 18px 40px}
+h1{font-size:34px;letter-spacing:.14em;margin:12px 0 4px;font-style:italic;font-weight:900}
+h1 span{color:var(--ac)}
+.sub{color:var(--mu);margin:0 0 20px;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:14px 0}
+.btn{display:block;width:100%;padding:14px;border-radius:12px;border:0;background:var(--ac);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin:10px 0}
+.btn.alt{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.top{display:flex;justify-content:space-between;align-items:center;color:var(--mu);font-size:13px;font-weight:600;letter-spacing:.08em}
+.dots{display:flex;gap:5px;margin:10px 0}
+.dots i{flex:1;height:5px;border-radius:3px;background:var(--bd)}
+.dots i.on{background:var(--ac)}.dots i.done{background:var(--tx)}
+.bar{height:6px;background:var(--bd);border-radius:3px;overflow:hidden;margin:6px 0 18px}
+.bar b{display:block;height:100%;background:var(--ac);width:100%;transition:width 1s linear}
+.q{font-size:23px;font-weight:800;line-height:1.25;margin:6px 0 18px}
+input{width:100%;padding:15px;font-size:17px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx);outline:0}
+input:focus{border-color:var(--ac)}
+.big{font-size:56px;font-weight:900;font-style:italic;line-height:1}
+.lab{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.1em;padding:3px 8px;border-radius:6px;background:var(--ac);color:#fff;margin-left:8px;vertical-align:middle}
+.mu{color:var(--mu);font-size:14px;line-height:1.5}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd);font-size:15px}
+.row:last-child{border:0}
+.row em{font-style:normal;font-weight:800}
+pre{white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:14px;margin:0;line-height:1.5}
+.miss{color:var(--ac);font-weight:700}
+.btn:disabled{opacity:.4}
+input.bad{animation:sh .1s 3;border-color:var(--ac)}
+.cn{position:absolute;right:8px;bottom:4px;font:700 9px sans-serif;color:#fff;opacity:.85;z-index:3}
+.tg{position:absolute;left:0;right:0;top:100%;text-align:center;font:700 8px sans-serif;color:#cfd2dc;font-style:normal;margin-top:1px}
+.tk.sc{border-color:#ffd400}
+.tk.sc::after{content:"";position:absolute;inset:0;background:rgba(255,212,0,.14);pointer-events:none}
+.scb{background:#ffd400;color:#000;margin:0 0 8px}
+.wh{width:68px;height:68px;border-radius:50%;border:6px solid var(--bd);background:#333;cursor:pointer}
+.wh.go{background:#2fd27f;border-color:#fff;box-shadow:0 0 18px #2fd27f}
+.wh.ok{background:#555;border-color:var(--ok)}
+#trk{max-width:480px;margin:0 auto;padding:12px 18px 0}
+#trk[hidden]{display:none}
+.tk{position:relative;height:96px;border-radius:14px;overflow:hidden;background:#23262f;border:1px solid var(--bd)}
+.road{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#fff 0 18px,var(--k,#e10600) 18px 36px) 0 0/36px 6px repeat-x,repeating-linear-gradient(90deg,#fff 0 18px,var(--k,#e10600) 18px 36px) 0 100%/36px 6px repeat-x,repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 24px,transparent 24px 60px) 0 50%/60px 3px repeat-x;animation:roll var(--sp,1.2s) linear infinite}
+@keyframes roll{to{background-position:-36px 0,-36px 100%,-60px 50%}}
+.car{position:absolute;top:50%;width:8%;margin-top:-9px;transition:left .5s cubic-bezier(.4,0,.2,1),transform .4s}
+.car svg{display:block;width:100%}
+.me{z-index:2;filter:drop-shadow(0 0 5px #e10600)}
+.me.drs{filter:drop-shadow(0 0 9px #4dff9c)}
+.me.spin{animation:spin .9s ease-in-out}
+@keyframes spin{to{transform:rotate(720deg) scale(1.25)}}
+.pb{position:absolute;left:10px;top:6px;font:900 italic 22px sans-serif;color:#fff;z-index:3}
+.bn{position:absolute;top:8px;left:0;right:0;text-align:center;font:900 italic 20px sans-serif;opacity:0;z-index:3;text-shadow:0 2px 6px #000}
+.bn.show{animation:pop 1.6s}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.1)}80%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.fl{position:absolute;inset:0;background:#e10600;opacity:0;pointer-events:none;z-index:4}
+.fl.on{animation:fl .5s 2}
+@keyframes fl{50%{opacity:.4}}
+.shake{animation:sh .12s 6}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+</style>
+</head>
+<body>
+<div id="trk" hidden></div><div id="app"></div>
+<script>
+// ---- DATA: "Name|aliases (comma sep)|% of players who'd pick it" ----
+const D=[];
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+D.forEach(p=>{p.e=p.a.map(l=>{const[n,al,pc]=l.split('|');return{n,p:parseFloat(pc),al:[norm(n),...al.split(',').map(norm)]}})});
+const lev=(a,b)=>{const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]};
+function match(p,input){const n=norm(input);if(!n)return null;let b=null,bl=0;
+ for(const e of p.e)for(const a of e.al)if((' '+n+' ').includes(' '+a+' ')&&a.length>bl){b=e;bl=a.length}
+ if(b)return b;let bd=9;
+ for(const e of p.e)for(const a of e.al){if(a.length<5)continue;const d=lev(n,a),lim=a.length>8?2:1;if(d<=lim&&d<bd){bd=d;b=e}}
+ return b}
+const pts=pc=>Math.max(3,Math.round(100*(1-Math.sqrt(pc/60))));
+const tag=s=>s>=85?"HAIL MARY":s>=65?"LATE BRAKE":s>=40?"DRS PASS":s>=15?"SLIPSTREAM":"EVERYONE’S PICK";
+const tiers=[[600,"Pole Sitter 🏆"],[480,"Race Winner 🥇"],[360,"Podium 🥈"],[240,"Points Finisher"],[120,"Midfield"],[0,"Backmarker"]];
+const tier=t=>tiers.find(x=>t>=x[0])[1];
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function pick(seed){const r=rng(seed),a=D.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,7)}
+const today=new Date(),dkey=today.toLocaleDateString("en-CA",{timeZone:"Europe/London"});
+const dseed=[...dkey].reduce((h,c)=>h*31+c.charCodeAt(0)|0,7);
+const dlabel=today.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const $=document.getElementById("app");
+let S=null,timer=null;
+const store={get(){try{return JSON.parse(localStorage.getItem("undercut:"+dkey))}catch(e){return null}},set(v){try{localStorage.setItem("undercut:"+dkey,JSON.stringify(v))}catch(e){}}};
+
+// ---- RACE STRIP ----
+const T=document.getElementById("trk"),CL=["#1e41ff","#ff8000","#00d2be","#0a8f7a","#37a8ff","#ff87bc","#5a7a99","#b6babd","#7ee05a"];
+const CAR=c=>`<svg viewBox="0 0 40 20"><rect x="0" y="2" width="4" height="16" fill="${c}"/><rect x="3" y="8" width="30" height="4" rx="2" fill="${c}"/><rect x="34" y="3" width="4" height="14" rx="1" fill="${c}"/><rect x="8" y="1" width="9" height="5" rx="1" fill="#111"/><rect x="8" y="14" width="9" height="5" rx="1" fill="#111"/><rect x="24" y="2" width="7" height="4" rx="1" fill="#111"/><rect x="24" y="14" width="7" height="4" rx="1" fill="#111"/><circle cx="17" cy="10" r="3" fill="#fff"/></svg>`;
+let order=[];const sleep=ms=>new Promise(r=>setTimeout(r,ms)),car=id=>document.getElementById("c"+id),el=id=>document.getElementById(id);
+let gap=9.5,passed=[];const NM=["VER","NOR","RUS","ALO","ALB","GAS","LAW","BEA","HUL"],FN=["Verstappen","Norris","Russell","Alonso","Albon","Gasly","Lawson","Bearman","Hülkenberg"];
+const CIRC=[["Monaco","#e10600","🇲🇨"],["Silverstone","#2b6cff","🇬🇧"],["Monza","#1fa34a","🇮🇹"],["Spa-Francorchamps","#e08a00","🇧🇪"],["Suzuka","#d6336c","🇯🇵"],["Interlagos","#d9a300","🇧🇷"],["Marina Bay","#8e44ff","🇸🇬"],["Albert Park","#00a3c4","🇦🇺"],["Hungaroring","#0ca678","🇭🇺"],["Red Bull Ring","#c2255c","🇦🇹"],["Zandvoort","#ff6b00","🇳🇱"]];
+const dayCi=()=>Math.floor(Date.parse(dkey+"T00:00:00Z")/864e5)%CIRC.length;
+let ci=dayCi();
+function theme(i){ci=i;document.documentElement.style.setProperty("--ac",CIRC[i][1])}
+theme(ci);
+const place=()=>order.forEach((id,i)=>car(id).style.left=(3+(9-i)*gap)+"%");
+const badge=()=>{el("pb").textContent="P"+(order.indexOf("p")+1)};
+const speed=s=>el("rd").style.setProperty("--sp",s);
+function say(t,c){const b=el("bn");b.textContent=t;b.style.color=c||"#fff";b.classList.remove("show");void b.offsetWidth;b.classList.add("show")}
+function trkInit(){order=[0,1,2,3,4,5,6,7,8,"p"];T.hidden=false;
+ T.innerHTML=`<div class="tk" id="tk" style="--k:${CIRC[ci][1]}"><div class="road" id="rd"></div>`+order.map(id=>`<div class="car${id=="p"?" me":""}" id="c${id}">${CAR(id=="p"?"#e10600":CL[id])}<i class="tg">${id=="p"?"YOU":NM[id]}</i></div>`).join("")+`<div class="pb" id="pb"></div><div class="bn" id="bn"></div><div class="fl" id="fl"></div><div class="cn">${CIRC[ci][0]}</div></div>`;
+ place();badge();say("LIGHTS OUT 🚦","#fff")}
+function hideTrk(){T.hidden=true}
+// ---- CHAMPIONSHIP ----
+const wk=(()=>{const d=new Date(today);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})();
+const PTS=[25,18,15,12,10,8,6,4,2,1],dpts=r=>(PTS[(r.pos||11)-1]||0)+(r.fl?1:0);
+const prof=()=>{try{return JSON.parse(localStorage.getItem("undercut:profile"))||{}}catch(e){return{}}};
+const setProf=p=>{try{localStorage.setItem("undercut:profile",JSON.stringify(p))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let DB=null,UID=null;
+async function getDB(){if(DB)return DB;try{DB=await claude.use("db")}catch(e){}return DB}
+async function getUid(){if(UID)return UID;try{const u=await claude.use("user");UID=u?await u.id():null}catch(e){}return UID}
+async function submitOld(r){const d=await getDB(),id=await getUid();if(!d||!id)return;const p=prof();try{const ref=d.doc("board/"+id),s=await ref.get(),o=s.exists?s.data():{},w=Object.assign({},(o.weeks||{})[wk]);w[dkey]=dpts(r);await ref.set({name:p.name||"Driver",team:(p.team||"").toUpperCase(),weeks:{[wk]:w}})}catch(e){}}
+async function pushProfile(){const d=await getDB(),id=await getUid();if(!d||!id)return;try{const ref=d.doc("board/"+id),s=await ref.get();if(!s.exists)return;const p=prof();await ref.set(Object.assign({},s.data(),{name:p.name||"Driver",team:(p.team||"").toUpperCase()}))}catch(e){}}
+function localWeek(){const m=new Date(wk+"T12:00:00");let t=0;for(let k=0;k<7;k++){const d=new Date(m);d.setDate(m.getDate()+k);const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");try{const r=JSON.parse(localStorage.getItem("undercut:"+key));if(r)t+=dpts(r)}catch(e){}}return t}
+async function standingsOld(){hideTrk();clearInterval(timer);const p=prof();
+ $.innerHTML=`<h1>CHAMP<span>.</span></h1><p class="sub">Week of ${wk}. Each daily race scores by finishing place (25-18-15-12-10-8-6-4-2-1) plus 1 for fastest lap. Resets every Monday.</p><div class="card"><div class="mu">YOUR DRIVER</div><input id="pn" maxlength="14" placeholder="Driver name" value="${esc(p.name||"")}" style="margin:8px 0"><input id="pt" maxlength="12" placeholder="Team code (same code as your friends)" value="${esc(p.team||"")}"><button class="btn" id="sv">Save</button></div><div id="tbl" class="mu">Loading…</div><button class="btn alt" id="bk">Back</button>`;
+ document.getElementById("bk").onclick=home;
+ document.getElementById("sv").onclick=async function(){this.disabled=true;setProf({name:document.getElementById("pn").value.trim(),team:document.getElementById("pt").value.trim().toUpperCase()});await pushProfile();standings()};
+ const d=await getDB(),uid=await getUid();let rows=[],live=false;
+ if(d){try{const s=await d.collection("board").get();rows=s.docs.filter(x=>x.data().weeks&&x.data().weeks[wk]).map(x=>{const o=x.data();return{n:o.name||"Driver",t:o.team||"",pts:Object.values(o.weeks[wk]).reduce((a,b)=>a+b,0),me:x.id===uid}});live=true}catch(e){}}
+ if(!live)rows=[{n:p.name||"You",t:(p.team||"").toUpperCase(),pts:localWeek(),me:true}];
+ const myT=(p.team||"").toUpperCase(),g={};rows.forEach(r=>{if(r.t)(g[r.t]=g[r.t]||[]).push(r.pts)});
+ const teams=Object.keys(g).map(k=>{const a=g[k].sort((x,y)=>y-x);return{n:k,sub:a.length+" driver"+(a.length>1?"s":""),pts:a[0]+(a[1]||0),me:k===myT}}).sort((a,b)=>b.pts-a.pts).slice(0,15);
+ const tb=(h,a,e)=>`<div class="card"><div class="mu">${h}</div>${a.length?a.map((r,i)=>`<div class="row"${r.me?' style="color:var(--ac)"':""}><span>${i+1}. ${esc(r.n)}${r.sub?` <span class="mu">${esc(r.sub)}</span>`:""}</span><em>${r.pts}</em></div>`).join(""):`<div class="mu">${e}</div>`}</div>`;
+ document.getElementById("tbl").innerHTML=(live?"":'<p class="mu">The shared tables aren’t available here, so this shows only your own scores. Open the page signed in with contributor access to join the weekly table.</p>')+tb("DRIVERS’ CHAMPIONSHIP",rows.sort((a,b)=>b.pts-a.pts).slice(0,15),"No scores yet. Finish today’s race!")+tb("TEAMS’ CHAMPIONSHIP (best 2 drivers)",teams,"Set a team code above, then finish a race.")}
+let PER="w";
+const inP=(k,p)=>p==="w"?k>=wk:p==="m"?k.slice(0,7)===dkey.slice(0,7):k.slice(0,4)===dkey.slice(0,4);
+const daysOf=o=>o.days||Object.assign({},...Object.values(o.weeks||{}));
+async function submit(r){const d=await getDB(),id=await getUid();if(!d||!id)return;const p=prof();try{const ref=d.doc("board/"+id),s=await ref.get(),days=Object.assign({},s.exists?daysOf(s.data()):{});days[dkey]=dpts(r);Object.keys(days).forEach(k=>{if(k.slice(0,4)!==dkey.slice(0,4))delete days[k]});await ref.set({name:p.name||"Driver",team:(p.team||"").toUpperCase(),days})}catch(e){}}
+function localPts(per){let t=0;try{for(let i=0;i<localStorage.length;i++){const m=/^undercut:(\d{4}-\d\d-\d\d)$/.exec(localStorage.key(i));if(m&&inP(m[1],per))t+=dpts(JSON.parse(localStorage.getItem(m[0])))}}catch(e){}return t}
+async function standings(){hideTrk();clearInterval(timer);const p=prof(),L={w:"This week",m:"This month",s:"Season "+dkey.slice(0,4)};
+ $.innerHTML=`<h1>CHAMP<span>.</span></h1><p class="sub">Each daily race scores by finishing place (25-18-15-12-10-8-6-4-2-1) plus 1 for fastest lap. The weekly table resets every Monday.</p><div style="display:flex;gap:8px">${["w","m","s"].map(k=>`<button class="btn ${PER===k?"":"alt"}" data-p="${k}" style="margin:0;padding:10px;font-size:14px">${L[k]}</button>`).join("")}</div><div class="card"><div class="mu">YOUR DRIVER</div><input id="pn" maxlength="14" placeholder="Driver name" value="${esc(p.name||"")}" style="margin:8px 0"><input id="pt" maxlength="12" placeholder="Team code (same code as your friends)" value="${esc(p.team||"")}"><button class="btn" id="sv">Save</button></div><div id="tbl" class="mu">Loading…</div><button class="btn alt" id="bk">Back</button>`;
+ document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{PER=b.dataset.p;standings()});
+ document.getElementById("bk").onclick=home;
+ document.getElementById("sv").onclick=async function(){this.disabled=true;setProf({name:document.getElementById("pn").value.trim(),team:document.getElementById("pt").value.trim().toUpperCase()});await pushProfile();standings()};
+ const d=await getDB(),uid=await getUid();let rows=[],live=false;
+ if(d){try{const s=await d.collection("board").get();rows=s.docs.map(x=>{const o=x.data();return{n:o.name||"Driver",t:o.team||"",pts:Object.entries(daysOf(o)).filter(e=>inP(e[0],PER)).reduce((a,e)=>a+e[1],0),me:x.id===uid}}).filter(r=>r.pts>0);live=true}catch(e){}}
+ if(!live)rows=[{n:p.name||"You",t:(p.team||"").toUpperCase(),pts:localPts(PER),me:true}];
+ const myT=(p.team||"").toUpperCase(),T={};rows.forEach(r=>{if(r.t)(T[r.t]=T[r.t]||[]).push(r)});Object.values(T).forEach(a=>a.sort((x,y)=>y.pts-x.pts));
+ const tp=k=>(T[k]||[]).slice(0,2).reduce((a,r)=>a+r.pts,0),names=Object.keys(T).sort((a,b)=>tp(b)-tp(a));
+ const teams=names.slice(0,15).map(k=>({n:k,sub:T[k].length+" driver"+(T[k].length>1?"s":""),pts:tp(k),me:k===myT}));
+ const dA=T[myT]?myT:names[0]||"",dB=names.find(k=>k!==dA)||"";
+ const tb=(h,a,e)=>`<div class="card"><div class="mu">${h}</div>${a.length?a.map((r,i)=>`<div class="row"${r.me?' style="color:var(--ac)"':""}><span>${i+1}. ${esc(r.n)}${r.sub?` <span class="mu">${esc(r.sub)}</span>`:""}</span><em>${r.pts}</em></div>`).join(""):`<div class="mu">${e}</div>`}</div>`;
+ document.getElementById("tbl").innerHTML=(live?"":'<p class="mu">Couldn’t reach the shared tables, so this shows only your own scores.</p>')+tb("DRIVERS’ CHAMPIONSHIP · "+L[PER].toUpperCase(),rows.sort((a,b)=>b.pts-a.pts).slice(0,15),"No scores yet. Finish today’s race!")+tb("TEAMS’ CHAMPIONSHIP (best 2 drivers)",teams,"Set a team code above, then finish a race.")+`<div class="card"><div class="mu">HEAD TO HEAD</div><div style="display:flex;gap:8px;margin:8px 0"><input id="ha" maxlength="12" value="${esc(dA)}" placeholder="Team A"><input id="hb" maxlength="12" value="${esc(dB)}" placeholder="Team B"></div><button class="btn alt" id="hc" style="margin:0 0 10px">Compare</button><div id="hr"></div></div>`;
+ const h2h=()=>{const a=document.getElementById("ha").value.trim().toUpperCase(),b=document.getElementById("hb").value.trim().toUpperCase();
+  const side=k=>`<div style="flex:1"><div style="font-weight:900;font-size:18px">${esc(k||"-")}</div><div class="big" style="font-size:32px">${tp(k)}</div>${(T[k]||[]).slice(0,2).map(r=>`<div class="mu">${esc(r.n)} · ${r.pts}</div>`).join("")}</div>`;
+  const pa=tp(a),pb=tp(b);document.getElementById("hr").innerHTML=`<div style="display:flex;gap:10px">${side(a)}${side(b)}</div><div class="mu" style="margin-top:8px">${!T[a]||!T[b]?"Enter two team codes that have scored.":pa===pb?"Dead heat!":esc(pa>pb?a:b)+" lead by "+Math.abs(pa-pb)+" pts"}</div>`};
+ document.getElementById("hc").onclick=h2h;h2h()}
+function fastLap(cont){if(!S.fl||S.fl.t>8)return cont();S.flOk=true;
+ $.innerHTML=`<div class="top"><span>FASTEST LAP</span><span>P${order.indexOf("p")+1}</span></div><div class="card" style="text-align:center"><div style="font-size:44px">⏱️</div><div class="big" style="color:#b14dff;margin:8px 0">${S.fl.t.toFixed(1)}s</div><div style="font-weight:800">Quickest correct answer: prompt ${S.fl.i+1}</div><div class="mu" style="margin-top:6px">Purple sector! +1 place and +1 championship point.</div></div><button class="btn" id="fc" disabled>Continue</button>`;
+ speed(".3s");say("FASTEST LAP ⏱️","#b14dff");passed=[];pass().then(()=>{speed("1.2s");const b=el("fc");b.disabled=false;b.onclick=cont})}
+function scOn(){gap=8.2;el("tk").classList.add("sc");place();speed("2.2s");say("🟡 SAFETY CAR · FIELD BUNCHED","#ffd400")}
+function scOff(){gap=9.5;const t=el("tk");if(t){t.classList.remove("sc");place();speed("1.2s")}}
+function pit(fin){scOff();let seq=[0,1,2,3].sort(()=>Math.random()-.5),k=0,tot=0,pen=0,lit=0,cur=-1,run=false;
+ $.innerHTML=`<div class="top"><span>PIT STOP BONUS</span><span>P${order.indexOf("p")+1}</span></div><div class="q" style="margin-top:16px">Four wheels. Tap each one the moment it lights up green.</div><div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;justify-items:center">${[0,1,2,3].map(j=>`<button class="wh" id="w${j}"></button>`).join("")}</div><div class="mu" id="pm">Under 1.9s passes a car, under 1.3s passes two. Mis-taps cost 0.3s.</div><button class="btn" id="ps">Box, box!</button>`;
+ const W=j=>el("w"+j);
+ const nxt=async()=>{if(k>=4)return done();await sleep(300+Math.random()*500);cur=seq[k];W(cur).classList.add("go");lit=performance.now()};
+ const done=async()=>{run=false;const t=(tot+pen)/1000,n=t<=1.3?2:t<=1.9?1:0;el("pm").innerHTML=`<b>Pit stop: ${t.toFixed(2)}s</b> · ${n?"+"+n+" place"+(n>1?"s":""):"no gain"}`;
+  if(n){speed(".3s");say(n===2?"LIGHTNING STOP ⚡":"GOOD STOP ✅","#7dffb2");passed=[];for(let q=0;q<n;q++)await pass();speed("1.2s")}else say("SLOW STOP","#c4c8d4");
+  const b=el("ps");b.style.display="block";b.textContent="Finish race";b.onclick=fin};
+ [0,1,2,3].forEach(j=>W(j).onclick=()=>{if(!run)return;if(j===cur&&lit){tot+=performance.now()-lit;lit=0;cur=-1;W(j).classList.remove("go");W(j).classList.add("ok");k++;nxt()}else pen+=300});
+ el("ps").onclick=function(){this.style.display="none";run=true;nxt()}}
+async function wobble(){const me=car("p");me.style.transform="translateY(6px) rotate(18deg)";await sleep(180);me.style.transform="translateY(-4px) rotate(-12deg)";await sleep(180);me.style.transform=""}
+async function slip(){const me=car("p"),tk=el("tk"),fl=el("fl");speed("2s");tk.classList.add("shake");fl.classList.add("on");me.classList.add("spin");say("SPUN! -1 PLACE","#ff5a4d");await sleep(900);const i=order.indexOf("p");if(i<9){[order[i+1],order[i]]=[order[i],order[i+1]];place();await sleep(500)}me.classList.remove("spin");tk.classList.remove("shake");fl.classList.remove("on");badge();speed("1.2s")}
+async function pass(){const i=order.indexOf("p");if(i<1)return;passed.push(FN[order[i-1]]);const me=car("p");me.style.transform="translateY(-22px)";await sleep(150);[order[i-1],order[i]]=[order[i],order[i-1]];place();await sleep(500);me.style.transform="";await sleep(300);badge()}
+async function move(s,hit){const me=car("p"),from=order.indexOf("p")+1;
+ if(!hit){speed("2s");el("tk").classList.add("shake");el("fl").classList.add("on");me.classList.add("spin");say("SPIN! 💥","#ff5a4d");await sleep(900);
+  const i=order.indexOf("p");if(i<9){[order[i+1],order[i]]=[order[i],order[i+1]];place();await sleep(500)}
+  me.classList.remove("spin");el("tk").classList.remove("shake");el("fl").classList.remove("on");badge();speed("1.2s");return}
+ const sc=S.i===S.sc,n=(s>=85?3:s>=65?2:s>=40?1:0)*(sc?2:1)+(sc&&s>=15&&s<40?1:0);
+ if(n){passed=[];speed(".3s");say(n+" CAR"+(n>1?"S":"")+" PASSED 🔥","#7dffb2");for(let k=0;k<n;k++)await pass();speed("1.2s");say("P"+from+" → P"+(order.indexOf("p")+1)+" · "+passed.join(", "),"#fff");await sleep(700)}
+ else if(s>=15){me.classList.add("drs");me.style.transform="translateX(14px)";speed(".5s");say("DRS OPEN 🟢","#4dff9c");await sleep(1300);me.style.transform="";me.classList.remove("drs");speed("1.2s")}
+ else{say("HOLDING STATION","#c4c8d4");await sleep(900)}}
+
+let TC=null;
+async function getToday(){const r=await fetch("/api/today?device="+encodeURIComponent(DEV),{cache:"no-store"});if(!r.ok)throw new Error("today");return r.json()}
+async function getReview(date=dkey){const r=await fetch("/api/review?device="+encodeURIComponent(DEV)+"&date="+encodeURIComponent(date),{cache:"no-store"});if(!r.ok)throw new Error("review");return r.json()}
+function previousDate(date=dkey){const d=new Date(date+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
+async function home(){if(TC!=null)theme(TC);hideTrk();clearInterval(timer);$.innerHTML='<p class="mu">Loading race control…</p>';let status=null,review=null,yesterday=null;
+ try{status=await getToday();TC=status.c;theme(TC);if(status.completed)review=await getReview(dkey)}catch(e){}
+ try{yesterday=await getReview(previousDate())}catch(e){}
+ const done=review||null,started=!!(status&&status.progress&&status.progress.length);
+ $.innerHTML=`<h1>UNDER<span>CUT</span></h1><p class="sub">The daily grand prix quiz. Seven prompts, 25 seconds each. Lots of answers are right, but the obvious ones barely count. The rarer your answer, the more cars you pass.</p>
+ <div class="card"><div class="mu">RACE DAY · ${dlabel}</div><div style="font-size:15px;font-weight:800;margin-top:4px;color:var(--ac)"><span id="circ">${TC!=null?CIRC[TC][2]+" "+CIRC[TC][0].toUpperCase():"&nbsp;"}</span></div><div style="font-size:20px;font-weight:800;margin:6px 0">${done?`You scored ${done.total}/700 · ${tier(done.total)}`:status&&status.completed?"Race completed":"Today’s grid is ready"}</div>
+ <button class="btn" id="go">${done?"View race debrief":status&&status.completed?"Race completed":started?"Continue today’s race":"Play today’s race"}</button></div>
+ ${yesterday?`<div class="card"><div class="mu">YESTERDAY’S RACE · ${yesterday.date}</div><div style="font-weight:800;margin:6px 0">The 100-point answers have been revealed.</div><button class="btn alt" id="yd">View yesterday’s debrief</button></div>`:""}
+ <button class="btn alt" id="pr">Practice run · unlimited random prompts</button><button class="btn alt" id="stb">🏆 Weekly championship</button>
+ <p class="mu">One official race per device each day. After the chequered flag, review your answers and potential points. Practice runs are unlimited and do not affect the championship.</p>`;
+ const goBtn=document.getElementById("go");goBtn.disabled=!!(status&&status.completed&&!done);goBtn.onclick=()=>done?end(done,true,done):go(true);
+ if(yesterday)document.getElementById("yd").onclick=()=>end(yesterday,true,yesterday);
+ document.getElementById("pr").onclick=()=>go(false);document.getElementById("stb").onclick=standings}
+
+const H={"Content-Type":"application/json"};
+async function go(daily){$.innerHTML='<p class="mu">Loading today’s race…</p>';try{const r=daily?await getToday():await(await fetch("/api/today?practice=1",{cache:"no-store"})).json();if(daily&&r.completed){const review=await getReview(dkey);end(review,true,review);return}start(r,daily)}catch(e){$.innerHTML='<p class="miss">Can’t reach the server. Check your connection.</p><button class="btn alt" id="bk2">Back</button>';document.getElementById("bk2").onclick=home}}
+function start(r,daily){if(r.c!=null)theme(r.c);S={ids:r.ids,qs:r.qs,tk:r.tk,daily,i:0,res:[],total:0,sc:2+(r.ids[0]+r.ids[1])%3};trkInit();ask()}
+function ask(){clearInterval(timer);const p={q:S.qs[S.i],id:S.ids[S.i]};let t=25;
+ $.innerHTML=`<div class="top"><span>PROMPT ${S.i+1}/7</span><span id="tm">25s</span></div>
+ <div class="dots">${S.ids.map((_,k)=>`<i class="${k<S.i?"done":k==S.i?"on":""}"></i>`).join("")}</div>
+ <div class="bar"><b id="tb"></b></div>${S.i===S.sc?'<div class="lab scb">SAFETY CAR · PASSES COUNT DOUBLE</div>':""}${S.tk&&S.tk[S.i]?'<div class="lab" style="margin:0 0 8px">📍 '+CIRC[ci][0].toUpperCase()+' QUESTION</div>':""}<div class="q">${p.q}</div>
+ <input id="in" placeholder="Type your answer…" autocomplete="off" autocapitalize="words" spellcheck="false">
+ <div id="msg" class="mu" style="min-height:22px;margin-top:10px"></div><button class="btn" id="sb">Lock it in</button><div class="mu">Score so far: ${S.total}</div>`;
+ const inp=document.getElementById("in");inp.focus();let fin=false;
+ let wrong=0,dropped=false,busy=false;const t0=performance.now();
+ const submit=async to=>{if(fin||busy)return;
+  if(to){fin=true;clearInterval(timer);if(S.daily){try{await fetch("/api/skip",{method:"POST",headers:H,body:JSON.stringify({device:DEV,date:dkey,pid:p.id})})}catch(e){}}reveal(p,"",true,{});return}
+  const v=inp.value.trim();if(!v)return;
+  busy=true;let j=null;try{j=await(await fetch("/api/check",{method:"POST",headers:H,body:JSON.stringify({pid:p.id,text:v,device:DEV,date:S.daily?dkey:null})})).json()}catch(e){}busy=false;
+  if(fin)return;
+  if(!j){document.getElementById("msg").innerHTML='<span class="miss">Connection problem. Try again.</span>';return}
+  if(j.locked){fin=true;clearInterval(timer);home();return}
+  if(j.ok){fin=true;clearInterval(timer);const sec=(performance.now()-t0)/1000;if(!S.fl||sec<S.fl.t)S.fl={t:sec,i:S.i};reveal(p,v,false,j);return}
+  wrong++;inp.value="";inp.classList.add("bad");setTimeout(()=>inp.classList.remove("bad"),400);
+  const msg=document.getElementById("msg");
+  if(wrong===1){msg.innerHTML='<span class="miss">Not recognised. Try again, no penalty yet.</span>';wobble()}
+  else if(!dropped){dropped=true;msg.innerHTML='<span class="miss">Wrong again! You lose a place.</span>';slip()}
+  else msg.innerHTML='<span class="miss">Still not it. Keep trying!</span>';
+  inp.focus()};
+ document.getElementById("sb").onclick=()=>submit(false);
+ inp.onkeydown=e=>{if(e.key==="Enter")submit(false)};
+ setTimeout(()=>{document.getElementById("tb").style.width="0%"},50);S.i===S.sc?scOn():scOff();
+ timer=setInterval(()=>{t--;const el=document.getElementById("tm");if(el)el.textContent=t+"s";if(t<=0)submit(true)},1000)}
+
+function reveal(p,val,to,res){const m=res&&res.name?{n:res.name,p:res.pct}:null;const s=m?res.score:0;S.total+=s;S.res.push(s);
+ $.innerHTML=`<div class="top"><span>PROMPT ${S.i+1}/7</span><span>${S.total} pts</span></div>
+ <div class="dots">${S.ids.map((_,k)=>`<i class="${k<=S.i?"done":""}"></i>`).join("")}</div>
+ <div class="q">${p.q}</div>
+ <div class="card">${m?`<div class="mu">You said <b style="color:var(--tx)">${esc(m.n)}</b></div><div style="margin:10px 0"><span class="big">+${s}</span><span class="lab">${tag(s)}</span></div><div class="mu">${s===100?"JACKPOT · 100-POINT ANSWER":"Answer accepted"}</div>`:`<div class="miss">${to&&!val.trim()?"Time’s up!":"Not in our database"} · +0</div><div class="mu" style="margin-top:8px">${val.trim()?"“"+esc(val)+"” didn’t match a known answer.":"No answer entered."}</div>`}</div>
+ <div class="mu">Your full answer breakdown and the alternative points are waiting in the race debrief.</div>
+ <button class="btn" id="nx">${S.i<6?"Next prompt":"Finish race"}</button>`;
+ const nx=document.getElementById("nx");nx.disabled=true;nx.onclick=()=>{if(S.i<6){S.i++;ask()}else fastLap(()=>pit(async()=>{const r={total:S.total,res:S.res,ids:S.ids,qs:S.qs,pos:order.indexOf("p")+1,fl:!!S.flOk};if(S.daily){store.set(r);const saved=await submit(r);if(saved&&saved.ok){try{const review=await getReview(dkey);end(review,true,review);return}catch(e){}}end(r,true)}else end(r,false)}))};
+ move(s,!!m).catch(()=>{}).then(()=>{nx.disabled=false})}
+
+function end(r,daily,review=null){clearInterval(timer);if(!T.hidden&&r.pos)say("🏁 FINISHED P"+r.pos,"#fff");
+ const sq=(r.res||[]).map(s=>s===0?"⬛":s>=85?"🟪":s>=60?"🟥":s>=30?"🟧":"🟨").join("");
+ const resultDate=review&&review.date?review.date:dkey;
+ const resultLabel=daily?new Date(resultDate+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}):"Practice";
+ const share=`UNDERCUT 🏎️ ${resultLabel}\n${r.total}/700 · ${tier(r.total)}${r.pos?" · P"+r.pos:""}${r.fl?" ⏱️FL":""}\n${sq}`;
+ const reviewHtml=daily&&review&&review.questions?`<h1>RACE <span>DEBRIEF.</span></h1><div class="card"><div class="mu">${resultLabel} · OFFICIAL RACE</div><div class="big" style="margin:8px 0">${review.total}<span class="mu" style="font-size:20px">/700</span></div><div style="font-size:20px;font-weight:800">${tier(review.total)} · Finished P${review.pos}</div><div class="mu" style="margin-top:6px">+${review.championshipPts} championship points${review.fl?" · fastest lap ⏱️":""}</div></div><p class="sub">Your answer, what else you could have entered, and the points each alternative would have scored. The daily 100-pointer stays hidden until tomorrow.</p>${review.questions.map((q,i)=>`<div class="card"><div class="mu">PROMPT ${i+1}/7</div><div style="font-weight:800;margin:6px 0 12px">${esc(q.q)}</div><div class="row"><span>Your answer</span><em>${q.answer?esc(q.answer):"No answer"}</em></div><div class="row"><span>Your score</span><em>+${q.score}</em></div><div class="mu" style="margin:12px 0 4px">OTHER ANSWERS · POTENTIAL POINTS</div>${q.alternatives.length?q.alternatives.map(a=>`<div class="row"><span>${esc(a.name)}</span><em>+${a.score}</em></div>`).join(""):`<div class="mu">No alternative answers available.</div>`}<div style="margin-top:12px;padding:12px;border:1px solid var(--bd);border-radius:10px;text-align:center"><div class="mu">${q.jackpot.hidden?"MYSTERY 100-POINT ANSWER":"100-POINT ANSWER"}</div><div style="font-size:20px;font-weight:900;margin:4px 0">${q.jackpot.hidden?"???":esc(q.jackpot.name)}</div><div class="mu">${q.jackpot.hidden?"Revealed after midnight UK time":"+100 points"}</div></div></div>`).join("")}`:`<h1>FINISH<span>.</span></h1><div class="card"><div class="mu">${daily?"RACE DAY "+dlabel:"PRACTICE RUN"}</div><div class="big" style="margin:8px 0">${r.total}<span class="mu" style="font-size:20px">/700</span></div><div style="font-size:20px;font-weight:800">${tier(r.total)}${r.pos?" · Finished P"+r.pos:""}</div><div class="mu" style="margin-top:6px">${daily?"Your official result is awaiting server confirmation. If this persists, return home and continue today’s race; saved answers will be retained.":"Practice only · no championship points"}</div></div><div class="card">${(r.ids||[]).map((id,k)=>`<div class="row"><span>${(r.qs?r.qs[k]:"Prompt "+(k+1)).replace("Name a ","").replace("Name an ","").replace("Name ","").slice(0,38)}…</span><em>${(r.res||[])[k]||0}</em></div>`).join("")}</div>`;
+ $.innerHTML=reviewHtml+`<div class="card"><pre id="sh">${esc(share)}</pre></div><button class="btn" id="cp">Copy result</button>${daily&&!review?'<button class="btn alt" id="retry">Retry saving official result</button>':''}${daily?'<button class="btn alt" id="pr2">Practice another race</button>': '<button class="btn alt" id="pr2">Run another practice</button>'}<button class="btn alt" id="st">🏆 Weekly championship</button><button class="btn alt" id="hm">Back to start</button>`;
+ document.getElementById("cp").onclick=async function(){try{await navigator.clipboard.writeText(share);this.textContent="Copied ✓"}catch(e){this.textContent="Select the text above to copy"}};
+ const retry=document.getElementById("retry");if(retry)retry.onclick=async()=>{retry.disabled=true;retry.textContent="Saving…";const saved=await submit(r);if(saved&&saved.ok){try{const rev=await getReview(resultDate);end(rev,true,rev);return}catch(e){}}retry.disabled=false;retry.textContent="Save failed · try again"};
+ document.getElementById("pr2").onclick=()=>go(false);document.getElementById("hm").onclick=home;document.getElementById("st").onclick=standings}
+// ---- SERVER WIRING (anonymous device id, shared board via /api) ----
+const DEV=(()=>{try{let d=localStorage.getItem("undercut:dev");if(!d){d=crypto.randomUUID();localStorage.setItem("undercut:dev",d)}return d}catch(e){return"anon-"+Math.random().toString(36).slice(2,12)}})();
+async function getDB(){return{collection:()=>({get:async()=>{const j=await(await fetch("/api/board?device="+DEV)).json();return{docs:j.rows.map(r=>({id:r.id,data:()=>r.doc}))}}})}}
+async function getUid(){return"me"}
+async function submit(r){const p=prof();try{const res=await fetch("/api/submit",{method:"POST",headers:H,body:JSON.stringify({device:DEV,date:dkey,name:p.name,team:p.team,pos:r.pos,fl:r.fl})});return await res.json()}catch(e){return null}}
+async function pushProfile(){const p=prof();try{await fetch("/api/profile",{method:"POST",headers:H,body:JSON.stringify({device:DEV,name:p.name,team:p.team})})}catch(e){}}
+home();
+</script>
+</body>
+</html>
