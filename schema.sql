@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS plays(device TEXT,date TEXT,pid INTEGER,name TEXT,PRIMARY KEY(device,date,pid));
+CREATE TABLE IF NOT EXISTS counts(date TEXT,pid INTEGER,name TEXT,n INTEGER DEFAULT 0,PRIMARY KEY(date,pid,name));
+CREATE TABLE IF NOT EXISTS players(device TEXT PRIMARY KEY,name TEXT,team TEXT);
+CREATE TABLE IF NOT EXISTS daily(device TEXT,date TEXT,pts INTEGER,PRIMARY KEY(device,date));
