@@ -194,12 +194,14 @@ async function getToday(){const r=await fetch("/api/today?device="+encodeURIComp
 async function getPractice(){const r=await fetch("/api/today?practice=1&device="+encodeURIComponent(DEV),{cache:"no-store"});if(r.status===403){boot();throw new Error("reg")}if(!r.ok)throw new Error("today");return r.json()}
 async function getReview(date=dkey){const r=await fetch("/api/review?device="+encodeURIComponent(DEV)+"&date="+encodeURIComponent(date),{cache:"no-store"});if(!r.ok)throw new Error("review");return r.json()}
 function previousDate(date=dkey){const d=new Date(date+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
+const streakLine=()=>{const st=(ME&&ME.stats)||{},n=st.streak||0;if(n<1)return"";return `<div style="font-size:13px;font-weight:800;margin-top:4px">🔥 ${n}-day streak${st.playedToday?"":" · play today to keep it"}</div>`};
 async function home(){if(!ME||!ME.registered){return boot()}if(TC!=null)theme(TC);hideTrk();clearInterval(timer);$.innerHTML='<p class="mu">Loading race control…</p>';let status=null,review=null,yesterday=null;
+ try{const fm=await fetchMe();if(fm&&fm.registered)ME=fm}catch(e){}
  try{status=await getToday();TC=status.c;theme(TC);if(status.completed)review=await getReview(dkey)}catch(e){if(e&&e.message==="reg")return}
  try{yesterday=await getReview(previousDate())}catch(e){}
  const done=review||null,started=!!(status&&status.progress&&status.progress.length);
  $.innerHTML=`<h1>UNDER<span>CUT</span></h1><p class="sub">The daily grand prix quiz. Seven prompts, 25 seconds each. Lots of answers are right, but the obvious ones barely count. The rarer your answer, the more cars you pass.</p>
- <div class="card"><div class="mu">RACE DAY · ${dlabel}</div><div style="font-size:15px;font-weight:800;margin-top:4px;color:var(--ac)"><span id="circ">${TC!=null?CIRC[TC][2]+" "+CIRC[TC][0].toUpperCase():"&nbsp;"}</span></div><div style="font-size:20px;font-weight:800;margin:6px 0">${done?`You scored ${done.total}/700 · ${tier(done.total)}`:status&&status.completed?"Race completed":"Today’s grid is ready"}</div>
+ <div class="card"><div class="mu">RACE DAY · ${dlabel}</div>${streakLine()}<div style="font-size:15px;font-weight:800;margin-top:4px;color:var(--ac)"><span id="circ">${TC!=null?CIRC[TC][2]+" "+CIRC[TC][0].toUpperCase():"&nbsp;"}</span></div><div style="font-size:20px;font-weight:800;margin:6px 0">${done?`You scored ${done.total}/700 · ${tier(done.total)}`:status&&status.completed?"Race completed":"Today’s grid is ready"}</div>
  <button class="btn" id="go">${done?"View race debrief":status&&status.completed?"Race completed":started?"Continue today’s race":"Play today’s race"}</button></div>
  ${yesterday?`<div class="card"><div class="mu">YESTERDAY’S RACE · ${yesterday.date}</div><div style="font-weight:800;margin:6px 0">The 100-point answers have been revealed.</div><button class="btn alt" id="yd">View yesterday’s debrief</button></div>`:""}
  <button class="btn alt" id="pr">Practice run · unlimited random prompts</button><button class="btn alt" id="stb">🏆 Weekly championship</button><button class="btn alt" id="prf">👤 Driver profile · ${esc(ME.username)}</button>
@@ -255,8 +257,10 @@ function end(r,daily,review=null){clearInterval(timer);if(!T.hidden&&r.pos)say("
  const resultLabel=daily?new Date(resultDate+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}):"Practice";
  const share=`UNDERCUT 🏎️ ${resultLabel}\n${r.total}/700 · ${tier(r.total)}${r.pos?" · P"+r.pos:""}${r.fl?" ⏱️FL":""}\n${sq}`;
  const reviewHtml=daily&&review&&review.questions?`<h1>RACE <span>DEBRIEF.</span></h1><div class="card"><div class="mu">${resultLabel} · OFFICIAL RACE${review.driver?" · "+esc(review.driver):""}</div><div class="big" style="margin:8px 0">${review.total}<span class="mu" style="font-size:20px">/700</span></div><div style="font-size:20px;font-weight:800">${tier(review.total)} · Finished P${review.pos}</div><div class="mu" style="margin-top:6px">+${review.championshipPts} championship points${review.fl?" · fastest lap ⏱️":""}</div></div><p class="sub">Your answer, what else you could have entered, and the points each alternative would have scored. The daily 100-pointer stays hidden until tomorrow.</p>${review.questions.map((q,i)=>`<div class="card"><div class="mu">PROMPT ${i+1}/7</div><div style="font-weight:800;margin:6px 0 12px">${esc(q.q)}</div><div class="row"><span>Your answer</span><em>${q.answer?esc(q.answer):"No answer"}</em></div><div class="row"><span>Your score</span><em>+${q.score}</em></div><div class="mu" style="margin:12px 0 4px">OTHER ANSWERS · POTENTIAL POINTS</div>${q.alternatives.length?q.alternatives.map(a=>`<div class="row"><span>${esc(a.name)}</span><em>+${a.score}</em></div>`).join(""):`<div class="mu">No alternative answers available.</div>`}<div style="margin-top:12px;padding:12px;border:1px solid var(--bd);border-radius:10px;text-align:center"><div class="mu">${q.jackpot.hidden?"MYSTERY 100-POINT ANSWER":"100-POINT ANSWER"}</div><div style="font-size:20px;font-weight:900;margin:4px 0">${q.jackpot.hidden?"???":esc(q.jackpot.name)}</div><div class="mu">${q.jackpot.hidden?"Revealed after midnight UK time":"+100 points"}</div></div></div>`).join("")}`:`<h1>FINISH<span>.</span></h1><div class="card"><div class="mu">${daily?"RACE DAY "+dlabel:"PRACTICE RUN"}</div><div class="big" style="margin:8px 0">${r.total}<span class="mu" style="font-size:20px">/700</span></div><div style="font-size:20px;font-weight:800">${tier(r.total)}${r.pos?" · Finished P"+r.pos:""}</div><div class="mu" style="margin-top:6px">${daily?"Your official result is awaiting server confirmation. If this persists, return home and continue today’s race; saved answers will be retained.":"Practice only · no championship points"}</div></div><div class="card">${(r.ids||[]).map((id,k)=>`<div class="row"><span>${(r.qs?r.qs[k]:"Prompt "+(k+1)).replace("Name a ","").replace("Name an ","").replace("Name ","").slice(0,38)}…</span><em>${(r.res||[])[k]||0}</em></div>`).join("")}</div>`;
- $.innerHTML=reviewHtml+`<div class="card"><pre id="sh">${esc(share)}</pre></div><button class="btn" id="cp">Copy result</button>${daily&&!review?'<button class="btn alt" id="retry">Retry saving official result</button>':''}${daily?'<button class="btn alt" id="pr2">Practice another race</button>': '<button class="btn alt" id="pr2">Run another practice</button>'}<button class="btn alt" id="st">🏆 Weekly championship</button><button class="btn alt" id="hm">Back to start</button>`;
- document.getElementById("cp").onclick=async function(){try{await navigator.clipboard.writeText(share);this.textContent="Copied ✓"}catch(e){this.textContent="Select the text above to copy"}};
+ $.innerHTML=reviewHtml+`<div class="card"><pre id="sh">${esc(share+"\nhttps://undercutgame.co.uk")}</pre></div><button class="btn" id="cp">Share result</button>${daily&&!review?'<button class="btn alt" id="retry">Retry saving official result</button>':''}${daily?'<button class="btn alt" id="pr2">Practice another race</button>': '<button class="btn alt" id="pr2">Run another practice</button>'}<button class="btn alt" id="st">🏆 Weekly championship</button><button class="btn alt" id="hm">Back to start</button>`;
+ let shareStr=share+"\nhttps://undercutgame.co.uk";const shEl=document.getElementById("sh");
+ if(daily)fetchMe().then(m=>{if(m&&m.registered){ME=m;const n=(m.stats||{}).streak;if(n>1){shareStr=share+"\n🔥 "+n+"-day streak\nhttps://undercutgame.co.uk";if(shEl)shEl.textContent=shareStr}}}).catch(()=>{});
+ document.getElementById("cp").onclick=async function(){const t=shareStr;try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(t);this.textContent="Copied ✓"}catch(e){this.textContent="Select the text above to copy"}};
  const retry=document.getElementById("retry");if(retry)retry.onclick=async()=>{retry.disabled=true;retry.textContent="Saving…";const saved=await submit(r);if(saved&&saved.ok){try{const rev=await getReview(resultDate);end(rev,true,rev);return}catch(e){}}retry.disabled=false;retry.textContent="Save failed · try again"};
  document.getElementById("pr2").onclick=()=>go(false);document.getElementById("hm").onclick=home;document.getElementById("st").onclick=standings}
 // ---- SERVER WIRING (anonymous device id, shared board via /api) ----
@@ -291,7 +295,8 @@ function registerScreen(m){
  const note=lg&&lg.name?(lg.available?"We’ve suggested a name based on your old one. Change it if you like, then confirm.":(lg.reason==="taken"?"Your old name is already taken by another driver. Please choose a new one.":"Your old name can’t be used as it is. Please choose a new one.")):"";
  $.innerHTML=`<h1 style="font-size:26px">${lg?"WELCOME BACK TO":"WELCOME TO"} UNDER<span>CUT</span></h1><p class="sub">${lg?"UNDERCUT now uses unique driver names. Your championship points and race history are safe and stay linked to you.":"Choose your driver name."}</p>
  <div class="card"><div class="mu">${lg&&lg.name?"YOUR CURRENT NAME · "+esc(lg.name):"DRIVER NAME"}</div><input id="un" maxlength="14" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="e.g. Apex_44" value="${esc(pre)}" style="margin:10px 0 6px"><div id="um" class="mu" style="min-height:22px">${esc(note)}</div><div class="mu">3 to 14 characters · letters, numbers and underscores · no spaces</div><button class="btn" id="uc">Confirm driver name</button></div>
- <p class="mu">Your name will appear on the championship leaderboard and race results.</p>`;
+ <p class="mu">Your name will appear on the championship leaderboard and race results.</p>
+ <button class="btn alt" id="rcl" style="margin-top:12px">I already have a driver · use a recovery code</button>`;
  const inp=document.getElementById("un"),msg=document.getElementById("um"),btn=document.getElementById("uc");
  const run=async()=>{const v=inp.value.trim(),bad=nameProblem(v);if(bad){msg.innerHTML='<span class="miss">'+esc(bad)+'</span>';return}
   btn.disabled=true;btn.textContent="Checking…";
@@ -300,7 +305,21 @@ function registerScreen(m){
   msg.innerHTML='<span class="miss">'+esc(j&&j.message||"Couldn’t register that name. Try another.")+'</span>';btn.disabled=false;btn.textContent="Confirm driver name"};
  btn.onclick=run;inp.onkeydown=e=>{if(e.key==="Enter")run()};
  inp.oninput=()=>{const v=inp.value.trim(),bad=v?nameProblem(v):null;msg.innerHTML=bad&&v.length>=3?'<span class="miss">'+esc(bad)+'</span>':""};
+ const rb=document.getElementById("rcl");if(rb)rb.onclick=restoreScreen;
  inp.focus()}
+function restoreScreen(){
+ hideTrk();clearInterval(timer);
+ $.innerHTML=`<h1 style="font-size:26px">RESTORE <span>DRIVER.</span></h1><p class="sub">Enter the recovery code you created in your Driver profile on your other phone or browser. Your name, points and race history come back with it.</p>
+ <div class="card"><div class="mu">RECOVERY CODE</div><input id="rcc" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCDE-23456" style="margin:10px 0 6px"><div id="rcm" class="mu" style="min-height:22px"></div><button class="btn" id="rcb">Restore my driver</button></div><button class="btn alt" id="rcx">Back</button>`;
+ const inp=document.getElementById("rcc"),msg=document.getElementById("rcm"),btn=document.getElementById("rcb");
+ document.getElementById("rcx").onclick=boot;
+ const run=async()=>{const v=inp.value.trim();if(v.replace(/[^A-Za-z0-9]/g,"").length!==10){msg.innerHTML='<span class="miss">A recovery code has 10 letters and numbers, like ABCDE-23456.</span>';return}
+  btn.disabled=true;btn.textContent="Checking…";const j=await postJSON("/api/recovery/restore",{code:v});
+  if(j&&j.ok&&j.device){let saved=true;try{localStorage.setItem("undercut:dev",j.device)}catch(e){saved=false}
+   if(saved){location.reload();return}msg.innerHTML='<span class="miss">Your browser wouldn’t save the restore. Turn off Private Browsing and try again.</span>'}
+  else msg.innerHTML='<span class="miss">'+esc(j&&j.message||"Couldn’t restore that code.")+'</span>';
+  btn.disabled=false;btn.textContent="Restore my driver"};
+ btn.onclick=run;inp.onkeydown=e=>{if(e.key==="Enter")run()};inp.focus()}
 async function profile(){
  hideTrk();clearInterval(timer);$.innerHTML='<p class="mu">Loading driver profile…</p>';
  const m=await fetchMe();if(!m||!m.registered)return boot();ME=m;const s=m.stats||{};
@@ -309,11 +328,18 @@ async function profile(){
  <div class="card"><div class="mu">SEASON ${esc(s.season||"")} · CHAMPIONSHIP</div>
   <div class="row"><span>Championship points</span><em>${s.points||0}</em></div>
   <div class="row"><span>Championship position</span><em>${s.position?"P"+s.position:"-"}</em></div>
-  <div class="row"><span>Official races completed</span><em>${s.races||0}</em></div></div>
+  <div class="row"><span>Official races completed</span><em>${s.races||0}</em></div>
+  <div class="row"><span>Current streak</span><em>${s.streak?"🔥 "+s.streak+" day"+(s.streak===1?"":"s"):"-"}</em></div>
+  <div class="row"><span>Best streak</span><em>${s.bestStreak?s.bestStreak+" day"+(s.bestStreak===1?"":"s"):"-"}</em></div></div>
  <div class="card"><div class="mu">CHANGE DRIVER NAME</div><input id="nn" maxlength="14" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(m.username)}" style="margin:10px 0 6px"><div id="nm" class="mu" style="min-height:22px">${m.canRename?"":"You can change your name again on "+esc((m.renameAvailableAt||"").slice(0,10))+"."}</div><button class="btn" id="rn"${m.canRename?"":" disabled"}>Change driver name</button><div class="mu">Names are unique. After a change you can change again after ${m.renameDays||7} days. Your points and history stay with you.</div></div>
  <div class="card"><div class="mu">TEAM CODE</div><input id="tc" maxlength="12" placeholder="Same code as your friends" value="${esc(m.team||"")}" style="margin:10px 0 6px"><div id="tm2" class="mu" style="min-height:22px"></div><button class="btn alt" id="st2">Save team code</button></div>
+ <div class="card"><div class="mu">RECOVERY CODE</div><p class="mu" style="margin:8px 0">Lose your phone or clear Safari? A recovery code brings your driver, points and race history back on a new device. Anyone with the code can take over your driver, so keep it private.</p><div id="rcr"></div><button class="btn alt" id="rcn">Create a recovery code</button><div class="mu" style="margin-top:6px">Creating a new code cancels the old one.</div></div>
  <button class="btn alt" id="bk3">Back</button>`;
  document.getElementById("bk3").onclick=home;
+ document.getElementById("rcn").onclick=async function(){this.disabled=true;const j=await postJSON("/api/recovery/create",{}),box=document.getElementById("rcr");
+  if(j&&j.ok&&j.code){box.innerHTML=`<div style="font-size:28px;font-weight:900;letter-spacing:2px;margin:10px 0;font-family:ui-monospace,Menlo,monospace" id="rcv">${esc(j.code)}</div><div class="mu" style="margin-bottom:8px">Write it down or save it somewhere safe. It won’t be shown again.</div><button class="btn" id="rcy">Copy code</button>`;
+   document.getElementById("rcy").onclick=async function(){try{await navigator.clipboard.writeText(j.code);this.textContent="Copied ✓"}catch(e){this.textContent="Select the code above to copy"}};this.textContent="Create a new recovery code";this.disabled=false;return}
+  box.innerHTML='<span class="miss">'+esc(j&&j.message||"Couldn’t create a recovery code. Try again in a moment.")+'</span>';this.disabled=false};
  document.getElementById("rn").onclick=async function(){const v=document.getElementById("nn").value.trim(),nm=document.getElementById("nm"),bad=nameProblem(v);
   if(bad){nm.innerHTML='<span class="miss">'+esc(bad)+'</span>';return}
   this.disabled=true;const j=await postJSON("/api/username",{name:v});
