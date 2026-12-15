@@ -83,6 +83,7 @@ node --no-warnings tests/frontend-smoke.mjs # page script + Worker: 20 checks
 - **V3:** unique driver identities.
 - **V4:** 21 circuits in rotation, with verified track and general questions.
 - **V5:** 101 verified general questions, and pole and podium questions for Jeddah, Baku, Austin and Yas Marina.
+- **V7:** ☕ tip jar button (Ko-fi) on the home screen and after each race, plus an optional sponsor slot. Front end only: replace `public/index.html`, no database change.
 - **V6:** daily streaks, a Share result button (native share sheet on phones), and recovery codes to restore a driver on a new device. Needs `migration-v6.sql` first.
 
 ## Content update V4 and V5 (details)
@@ -106,3 +107,7 @@ node --no-warnings tests/frontend-smoke.mjs # page script + Worker: 20 checks
 - **Recovery code:** Driver profile, "Create a recovery code". 10 characters, shown once, stored hashed. Creating a new one cancels the old. On a new device choose "I already have a driver".
 
 Tests: `node --no-warnings tests/v6.test.mjs` (16), plus v3 (97) and frontend-smoke (20).
+
+## V7: tip jar and sponsor slot
+
+Edit the two constants near the top of the page script in `public/index.html`: `TIP_URL` (your Ko-fi link) and `SPONSOR` (`{text:"...",url:"..."}`). Leave `SPONSOR.url` empty and no sponsor shows. Sponsor links are marked `rel="sponsored"`.
