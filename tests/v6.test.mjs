@@ -1,0 +1,51 @@
+// V6: streaks + recovery codes. Usage: node --no-warnings tests/v6.test.mjs
+import {DatabaseSync} from "node:sqlite";
+import {readFileSync} from "node:fs";
+import worker from "../src/worker.js";
+const db=new DatabaseSync(":memory:");
+db.exec(readFileSync(new URL("../schema.sql",import.meta.url),"utf8"));
+const mk=(sql,args=[])=>({bind:(...a)=>mk(sql,a),first:async()=>db.prepare(sql).get(...args)??null,all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})});
+const env={ASSETS:{fetch:async()=>new Response("asset")},DB:{prepare:s=>mk(s),batch:async l=>{db.exec("BEGIN");try{const o=[];for(const s of l)o.push(await s.run());db.exec("COMMIT");return o}catch(e){db.exec("ROLLBACK");throw e}}}};
+const call=async(m,p,b,h={})=>{const r=await worker.fetch(new Request("https://undercutgame.co.uk"+p,{method:m,headers:h,body:b?JSON.stringify(b):undefined}),env);return{status:r.status,j:await r.json()}};
+const GET=p=>call("GET",p),POST=(p,b,h)=>call("POST",p,b,h);
+let pass=0,fail=0;const t=(n,ok,x="")=>{ok?pass++:fail++;console.log((ok?"PASS ":"FAIL ")+n+(ok?"":"  <-- "+JSON.stringify(x)))};
+const one=(s,...a)=>db.prepare(s).get(...a);
+const dev="device-streak1",nd="device-never-reg";
+await POST("/api/register",{device:dev,name:"Streaker"});
+const ymd=o=>new Date(Date.now()-o*864e5).toLocaleDateString("en-CA",{timeZone:"Europe/London"});
+const addRace=(d,date)=>db.prepare("INSERT INTO race_results(device,date,total,pos,fl,champ_pts,result_json) VALUES(?,?,?,?,?,?,?)").run(d,date,400,4,0,8,'{"questions":[]}');
+let m=(await GET("/api/me?device="+dev)).j;
+t("no races: streak 0",m.stats.streak===0&&m.stats.bestStreak===0&&m.stats.playedToday===false,m.stats);
+addRace(dev,ymd(1));addRace(dev,ymd(2));addRace(dev,ymd(3));
+m=(await GET("/api/me?device="+dev)).j;
+t("3 days ending yesterday: streak alive (3), not played today",m.stats.streak===3&&m.stats.playedToday===false,m.stats);
+addRace(dev,ymd(0));
+m=(await GET("/api/me?device="+dev)).j;
+t("played today extends to 4",m.stats.streak===4&&m.stats.playedToday===true,m.stats);
+const d2="device-streak2";await POST("/api/register",{device:d2,name:"Gappy"});
+addRace(d2,ymd(10));addRace(d2,ymd(9));addRace(d2,ymd(8));addRace(d2,ymd(7));addRace(d2,ymd(1));
+m=(await GET("/api/me?device="+d2)).j;
+t("old run of 4 then gap: current 1, best 4",m.stats.streak===1&&m.stats.bestStreak===4,m.stats);
+const d3="device-streak3";await POST("/api/register",{device:d3,name:"Lapsed"});addRace(d3,ymd(5));addRace(d3,ymd(4));
+m=(await GET("/api/me?device="+d3)).j;
+t("last race 4 days ago: streak reset to 0, best 2",m.stats.streak===0&&m.stats.bestStreak===2,m.stats);
+
+// recovery
+let r=await POST("/api/recovery/create",{device:nd});t("create refused for unregistered device",r.status===403,r);
+r=await POST("/api/recovery/create",{device:dev});
+const code=r.j.code;
+t("create returns formatted code",r.status===200&&/^[2-9A-HJKMNP-Z]{5}-[2-9A-HJKMNP-Z]{5}$/.test(code),r);
+t("code is stored hashed only",!JSON.stringify(db.prepare("SELECT * FROM recovery").all()).includes(code.replace("-","")));
+const h="CF-Connecting-IP";
+r=await POST("/api/recovery/restore",{code:"nonsense"},{[h]:"1.1.1.1"});t("malformed code rejected 400",r.status===400,r);
+r=await POST("/api/recovery/restore",{code:"AAAAA-AAAAA"},{[h]:"1.1.1.1"});t("unknown code rejected",r.status===400&&r.j.error==="invalid_code",r);
+r=await POST("/api/recovery/restore",{code:code.toLowerCase().replace("-"," ")},{[h]:"2.2.2.2"});
+t("valid code (lowercase, spaced) restores device and username",r.status===200&&r.j.ok&&r.j.device===dev&&r.j.username==="Streaker",r);
+const r2=await POST("/api/recovery/create",{device:dev});
+t("new code differs",r2.j.code&&r2.j.code!==code);
+r=await POST("/api/recovery/restore",{code},{[h]:"2.2.2.2"});t("old code stops working after a new one is created",r.status===400,r);
+let last;for(let i=0;i<14;i++)last=await POST("/api/recovery/restore",{code:"BBBBB-BBBBB"},{[h]:"3.3.3.3"});
+t("attempt limit returns 429 after repeated guesses",last.status===429&&last.j.error==="too_many_attempts",last);
+r=await POST("/api/recovery/restore",{code:r2.j.code},{[h]:"3.3.3.3"});t("even a correct code is blocked while rate-limited",r.status===429,r);
+r=await GET("/api/me?device="+dev);t("/api/me never leaks device id or code",!JSON.stringify(r.j).includes(dev)&&!JSON.stringify(r.j).includes("code_hash"));
+console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0)
