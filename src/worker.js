@@ -59,6 +59,20 @@ const noReg=()=>J({error:"registration_required",registration_required:true,mess
 const takenNow=async(env,norm)=>!!(await env.DB.prepare("SELECT 1 FROM usernames WHERE norm=?1").bind(norm).first());
 const sqlTime=s=>Date.parse(String(s).replace(" ","T")+"Z");
 
+// ---- v6: streaks and recovery codes ----
+function streaks(dates,today){
+ const s=[...new Set(dates)].sort();if(!s.length)return{current:0,best:0};
+ let best=1,run=1;for(let i=1;i<s.length;i++){run=dayNum(s[i])-dayNum(s[i-1])===1?run+1:1;if(run>best)best=run}
+ const gap=dayNum(today)-dayNum(s[s.length-1]);let cur=0;
+ if(gap<=1){cur=1;for(let i=s.length-1;i>0;i--){if(dayNum(s[i])-dayNum(s[i-1])===1)cur++;else break}}
+ return{current:cur,best};
+}
+const RC_ALPHA="23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+function rcNew(){let out="";while(out.length<10){const a=new Uint8Array(16);crypto.getRandomValues(a);for(const x of a){if(x<248&&out.length<10)out+=RC_ALPHA[x%31]}}return out}
+const rcNorm=v=>String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const rcValid=c=>c.length===10&&[...c].every(ch=>RC_ALPHA.includes(ch));
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+
 
 function hideJackpotForDate(review,date,today){
  const out=JSON.parse(JSON.stringify(review));
@@ -132,7 +146,8 @@ export default{async fetch(req,env){const u=new URL(req.url),path=u.pathname;
    let position=null;
    if(pts>0)position=1+(await env.DB.prepare("SELECT COUNT(*) n FROM (SELECT device FROM daily WHERE date>=?1 GROUP BY device HAVING SUM(pts)>?2)").bind(y,pts).first()).n;
    const next=me.changed_at?sqlTime(me.changed_at)+RENAME_DAYS*864e5:0;
-   return J({registered:true,username:me.display,team:(pl&&pl.team)||"",stats:{season:y.slice(0,4),points:pts,position,races},canRename:Date.now()>=next,renameAvailableAt:next>Date.now()?new Date(next).toISOString():null,renameDays:RENAME_DAYS});
+   const rd=((await env.DB.prepare("SELECT DISTINCT date FROM race_results WHERE device=?1 ORDER BY date DESC LIMIT 800").bind(device).all()).results||[]).map(r=>r.date),sk=streaks(rd,date);
+   return J({registered:true,username:me.display,team:(pl&&pl.team)||"",stats:{season:y.slice(0,4),points:pts,position,races,streak:sk.current,bestStreak:sk.best,playedToday:rd[0]===date},canRename:Date.now()>=next,renameAvailableAt:next>Date.now()?new Date(next).toISOString():null,renameDays:RENAME_DAYS});
   }
   if(path==="/api/board"){
    const me=u.searchParams.get("device"),y=date.slice(0,4)+"-01-01";
@@ -144,6 +159,25 @@ export default{async fetch(req,env){const u=new URL(req.url),path=u.pathname;
   if(req.method!=="POST")return J({error:"not found"},404);
   let b;try{b=await req.json()}catch(e){return J({error:"bad_request"},400)}
   if(!b||typeof b!=="object")return J({error:"bad_request"},400);
+  if(path==="/api/recovery/create"){
+   if(!(dev(b.device)&&await getUser(env,b.device)))return noReg();
+   const code=rcNew();
+   await env.DB.prepare("INSERT INTO recovery(device,code_hash) VALUES(?1,?2) ON CONFLICT(device) DO UPDATE SET code_hash=?2,created_at=datetime('now')").bind(b.device,await sha("rc:"+code)).run();
+   return J({ok:true,code:code.slice(0,5)+"-"+code.slice(5)});
+  }
+  if(path==="/api/recovery/restore"){
+   const hour=new Date().toISOString().slice(0,13),key=await sha("rcip:"+(req.headers.get("CF-Connecting-IP")||"noip"));
+   await env.DB.prepare("DELETE FROM recovery_tries WHERE hour<?1").bind(new Date(Date.now()-48*36e5).toISOString().slice(0,13)).run();
+   await env.DB.prepare("INSERT INTO recovery_tries(k,hour,n) VALUES(?1,?2,1) ON CONFLICT(k,hour) DO UPDATE SET n=n+1").bind(key,hour).run();
+   const tries=(await env.DB.prepare("SELECT n FROM recovery_tries WHERE k=?1 AND hour=?2").bind(key,hour).first()).n;
+   if(tries>12)return J({error:"too_many_attempts",message:"Too many attempts. Please try again in an hour."},429);
+   const code=rcNorm(b.code);
+   if(!rcValid(code))return J({error:"invalid_code",message:"That doesn’t look like a recovery code. It has 10 letters and numbers, like ABCDE-23456."},400);
+   const row=await env.DB.prepare("SELECT device FROM recovery WHERE code_hash=?1").bind(await sha("rc:"+code)).first();
+   if(!row)return J({error:"invalid_code",message:"That recovery code wasn’t recognised."},400);
+   const un=await getUser(env,row.device);
+   return J({ok:true,device:row.device,username:un?un.display:null});
+  }
   if(["/api/check","/api/skip","/api/submit"].includes(path)&&!(dev(b.device)&&await getUser(env,b.device)))return noReg();
   if(path==="/api/register"){
    if(!dev(b.device))return J({error:"bad_request"},400);
