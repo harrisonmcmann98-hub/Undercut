@@ -70,6 +70,17 @@ input.bad{animation:sh .1s 3;border-color:var(--ac)}
 @keyframes fl{50%{opacity:.4}}
 .shake{animation:sh .12s 6}
 @keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+/* V8: keyboard-open layout (iPhone). Keeps the race strip and timer visible. */
+body.kb #trk{padding-top:6px}
+body.kb .tk{height:50px;border-radius:10px}
+body.kb .pb{font-size:15px;top:3px}
+body.kb .bn{font-size:13px;top:5px}
+body.kb .tg,body.kb .dots,body.kb .scb{display:none}
+body.kb .bar{margin:4px 0 8px}
+body.kb .q{font-size:18px;margin:2px 0 10px}
+body.kb .btn{padding:10px;margin:8px 0}
+body.kb #msg{min-height:0!important;margin-top:6px!important}
+body.kb .lab{margin:0 0 4px}
 </style>
 </head>
 <body>
@@ -116,6 +127,13 @@ function trkInit(){order=[0,1,2,3,4,5,6,7,8,"p"];T.hidden=false;
  T.innerHTML=`<div class="tk" id="tk" style="--k:${CIRC[ci][1]}"><div class="road" id="rd"></div>`+order.map(id=>`<div class="car${id=="p"?" me":""}" id="c${id}">${CAR(id=="p"?"#e10600":CL[id])}<i class="tg">${id=="p"?"YOU":NM[id]}</i></div>`).join("")+`<div class="pb" id="pb"></div><div class="bn" id="bn"></div><div class="fl" id="fl"></div><div class="cn">${CIRC[ci][0]}</div></div>`;
  place();badge();say("LIGHTS OUT 🚦","#fff")}
 function hideTrk(){T.hidden=true}
+// V8: when the iPhone keyboard opens, compact the layout and keep the strip, timer and input on screen
+(()=>{const vv=window.visualViewport;if(!vv)return;let full=vv.height;
+ const fit=()=>{const kb=vv.height<Math.max(full,innerHeight)*0.8;document.body.classList.toggle("kb",kb);if(!kb){full=Math.max(full,vv.height);return}
+  window.scrollTo(0,0);const i=document.getElementById("in")||document.activeElement;
+  if(i&&i.getBoundingClientRect){const over=i.getBoundingClientRect().bottom-(vv.height-10);if(over>0)window.scrollBy(0,over)}};
+ vv.addEventListener("resize",()=>setTimeout(fit,50));
+ document.addEventListener("focusout",()=>setTimeout(fit,300))})();
 // ---- CHAMPIONSHIP ----
 const wk=(()=>{const d=new Date(today);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})();
 const PTS=[25,18,15,12,10,8,6,4,2,1],dpts=r=>(PTS[(r.pos||11)-1]||0)+(r.fl?1:0);
@@ -226,7 +244,7 @@ function ask(){clearInterval(timer);const p={q:S.qs[S.i],id:S.ids[S.i]};let t=25
  <div class="bar"><b id="tb"></b></div>${S.i===S.sc?'<div class="lab scb">SAFETY CAR · PASSES COUNT DOUBLE</div>':""}${S.tk&&S.tk[S.i]?'<div class="lab" style="margin:0 0 8px">📍 '+CIRC[ci][0].toUpperCase()+' QUESTION</div>':""}<div class="q">${p.q}</div>
  <input id="in" placeholder="Type your answer…" autocomplete="off" autocapitalize="words" spellcheck="false">
  <div id="msg" class="mu" style="min-height:22px;margin-top:10px"></div><button class="btn" id="sb">Lock it in</button><div class="mu">Score so far: ${S.total}</div>`;
- const inp=document.getElementById("in");inp.focus();let fin=false;
+ const inp=document.getElementById("in");inp.focus({preventScroll:true});let fin=false;
  let wrong=0,dropped=false,busy=false;const t0=performance.now();
  const submit=async to=>{if(fin||busy)return;
   if(to){fin=true;clearInterval(timer);if(S.daily){try{await fetch("/api/skip",{method:"POST",headers:H,body:JSON.stringify({device:DEV,date:dkey,pid:p.id})})}catch(e){}}reveal(p,"",true,{});return}
